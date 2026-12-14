@@ -26,6 +26,8 @@ export function parse(content: Buffer): Delivery {
     !text(message.to?.name) ||
     !text(message.subject) ||
     !text(message.body) ||
+    // It goes into the message as something to click.
+    (message.link != null && !(text(message.link) && /^https?:\/\/\S+$/.test(message.link))) ||
     (message.not_before != null && Number.isNaN(Date.parse(message.not_before)))
   ) {
     throw new InvalidMessage("Not a delivery message.");

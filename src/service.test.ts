@@ -217,6 +217,22 @@ test("a company that is gone is dead-lettered, and a stop waits for the send in 
   await broker.start();
 });
 
+test("only a single recipient and a web link are accepted", async () => {
+  const list = delivery("email", { to: { name: "Rina", email: "rina@acme.test,eve@evil.test" } });
+  await publish(list, "email");
+  assert.equal((await settled(list.notification_id, "failed")).attempts, 1);
+
+  const numbers = delivery("sms", { to: { name: "Rina", phone: "+8801700000000,+8801800000000" } });
+  await publish(numbers, "sms");
+  await settled(numbers.notification_id, "failed");
+
+  await channel.purgeQueue(DEAD);
+  await publish(delivery("email", { link: "javascript:alert(1)" }), "email");
+  await dead();
+  assert.equal((await mails()).total, 0);
+  assert.equal(texts.length, 0);
+});
+
 test("addresses and numbers are taken out of a provider's words", () => {
   assert.equal(
     scrub("550 <rina@acme.test> unknown, call +880 1700-000000"),

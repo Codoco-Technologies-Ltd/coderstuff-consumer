@@ -21,6 +21,11 @@ export type Skipped = { skipped: string };
 
 export type Send = (delivery: Delivery) => Promise<Skipped | undefined>;
 
+/** One recipient and nothing else: no list, display name or line break. */
+const EMAIL = /^[^\s@<>()[\],;:"\\]+@[^\s@<>()[\],;:"\\]+$/;
+/** As core-api stores a phone number. */
+const PHONE = /^\+[1-9][0-9]{6,14}$/;
+
 export function createSender(config: Pick<Config, "smtpUrl" | "mailFrom" | "sms">): Send {
   const url = new URL(config.smtpUrl);
   const secure = url.protocol === "smtps:";
@@ -43,6 +48,7 @@ export function createSender(config: Pick<Config, "smtpUrl" | "mailFrom" | "sms"
 
     if (delivery.channel === "email") {
       if (!delivery.to.email) return { skipped: "No email address." };
+      if (!EMAIL.test(delivery.to.email)) throw new Refused("Not a single email address.");
       try {
         await mail.sendMail({
           from: config.mailFrom,
@@ -70,6 +76,7 @@ export function createSender(config: Pick<Config, "smtpUrl" | "mailFrom" | "sms"
     if (delivery.channel === "sms") {
       if (config.sms === null) return { skipped: "No SMS provider is set up." };
       if (!delivery.to.phone) return { skipped: "No phone number." };
+      if (!PHONE.test(delivery.to.phone)) throw new Refused("Not a phone number.");
       const response = await fetch(config.sms.url, {
         method: "POST",
         headers: {
