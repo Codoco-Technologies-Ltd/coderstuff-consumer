@@ -1,0 +1,20 @@
+# Runs on the local stack's network: start coderstuff-infra first. Local development only.
+name: coderstuff-consumer
+services:
+  consumer:
+    build: .
+    container_name: consumer
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: 3000
+      RABBITMQ_URL: amqp://coderstuff:localdev@rabbitmq:5672
+      DB_HOST: pgbouncer
+      DB_PORT: 5432
+      DB_USERNAME: coderstuff
+      DB_PASSWORD: localdev
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: CoderStuff One <no-reply@coderstuff.test>
+    networks: [stack]
+networks:
+  stack: { external: true, name: coderstuff_default }

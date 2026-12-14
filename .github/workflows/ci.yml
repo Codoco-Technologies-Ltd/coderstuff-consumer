@@ -1,0 +1,17 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  node:
+    uses: Codoco-Technologies-Ltd/coderstuff-infra/.github/workflows/node-ci.yml@main
+  secrets:
+    uses: Codoco-Technologies-Ltd/coderstuff-infra/.github/workflows/secret-scan.yml@main
+  image:
+    uses: Codoco-Technologies-Ltd/coderstuff-infra/.github/workflows/image.yml@main
